@@ -180,6 +180,7 @@ Alternativas que se descartaron por ahora para no repetir trabajo, pero que se q
 
 - **`kind`** en lugar de `k3d`: Kubernetes estándar, el mismo que usa EKS. Sirve para comparar y notar las diferencias.
 - **`eksctl`** en lugar de Terraform: la herramienta de línea de comandos específica de EKS, más rápida para crear solo el clúster.
+- **Alternativas a MinIO** (RustFS, SeaweedFS, Garage): MinIO dejó de publicar imágenes oficiales de Docker a fines de 2025. En la fase 1 usamos la última copia congelada de Bitnami (`bitnamilegacy/minio`), válida solo para desarrollo local. Como el servicio habla el protocolo S3, cambiar de almacén es cambiar la imagen y las variables de entorno.
 - **OpenTofu**: versión de código abierto de Terraform con el mismo funcionamiento.
 - **Kubernetes integrado de Docker Desktop**: opción de un solo nodo, sin instalar nada extra.
 
