@@ -78,8 +78,8 @@ flowchart LR
 - [x] Servicio FastAPI con enrutado hacia los otros servicios (`services/gateway`)
 
 **datasets-service**
-- [ ] Subida y validación de CSV
-- [ ] Guardado en MinIO y metadatos en su BD
+- [x] Subida y validación de CSV
+- [x] Guardado en MinIO y metadatos en su BD (PostgreSQL)
 
 **training-service**
 - [ ] Creación de entrenamientos y estados (en cola, entrenando, terminado, fallido)
@@ -185,4 +185,4 @@ Alternativas que se descartaron por ahora para no repetir trabajo, pero que se q
 
 ## 11. Decisiones pendientes
 
-1. Si los archivos se guardan en MinIO desde la primera rama de datasets, o en una carpeta local detrás de la interfaz de almacenamiento y MinIO después.
+1. Ninguna por ahora.
