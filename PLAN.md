@@ -78,8 +78,8 @@ flowchart LR
 - [x] Servicio FastAPI con enrutado hacia los otros servicios (`services/gateway`)
 
 **datasets-service**
-- [ ] Subida y validación de CSV
-- [ ] Guardado en MinIO y metadatos en su BD
+- [x] Subida y validación de CSV
+- [x] Guardado en MinIO y metadatos en su BD (PostgreSQL)
 
 **training-service**
 - [ ] Creación de entrenamientos y estados (en cola, entrenando, terminado, fallido)
@@ -180,9 +180,10 @@ Alternativas que se descartaron por ahora para no repetir trabajo, pero que se q
 
 - **`kind`** en lugar de `k3d`: Kubernetes estándar, el mismo que usa EKS. Sirve para comparar y notar las diferencias.
 - **`eksctl`** en lugar de Terraform: la herramienta de línea de comandos específica de EKS, más rápida para crear solo el clúster.
+- **Alternativas a MinIO** (RustFS, SeaweedFS, Garage): MinIO dejó de publicar imágenes oficiales de Docker a fines de 2025. En la fase 1 usamos la última copia congelada de Bitnami (`bitnamilegacy/minio`), válida solo para desarrollo local. Como el servicio habla el protocolo S3, cambiar de almacén es cambiar la imagen y las variables de entorno.
 - **OpenTofu**: versión de código abierto de Terraform con el mismo funcionamiento.
 - **Kubernetes integrado de Docker Desktop**: opción de un solo nodo, sin instalar nada extra.
 
 ## 11. Decisiones pendientes
 
-1. Si los archivos se guardan en MinIO desde la primera rama de datasets, o en una carpeta local detrás de la interfaz de almacenamiento y MinIO después.
+1. Ninguna por ahora.

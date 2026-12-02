@@ -1,0 +1,2 @@
+# El script de init de Postgres corre en Linux: siempre con saltos de línea LF.
+*.sh text eol=lf
