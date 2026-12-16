@@ -1,0 +1,37 @@
+"""Carga modelos bajo demanda y guarda en memoria los usados más recientemente."""
+import io
+import threading
+from collections import OrderedDict
+
+import joblib
+
+from .db import Model
+from .storage import Storage
+
+
+class Predictor:
+    def __init__(self, storage: Storage, cache_size: int = 5):
+        self._storage = storage
+        self._size = max(1, cache_size)
+        self._cache: OrderedDict[str, object] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def _load(self, model: Model):
+        # La clave del archivo cambia si el modelo cambia, así que sirve de clave de caché.
+        with self._lock:
+            if model.key in self._cache:
+                self._cache.move_to_end(model.key)
+                return self._cache[model.key]
+        loaded = joblib.load(io.BytesIO(self._storage.get(model.bucket, model.key)))
+        with self._lock:
+            self._cache[model.key] = loaded
+            while len(self._cache) > self._size:
+                self._cache.popitem(last=False)
+        return loaded
+
+    def predict(self, model: Model, text: str) -> list[tuple[str, float]]:
+        """Devuelve (etiqueta, probabilidad) de mayor a menor."""
+        pipeline = self._load(model)
+        probabilities = pipeline.predict_proba([text])[0]
+        pairs = [(str(label), round(float(p), 4)) for label, p in zip(pipeline.classes_, probabilities)]
+        return sorted(pairs, key=lambda pair: pair[1], reverse=True)

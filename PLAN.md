@@ -90,8 +90,8 @@ flowchart LR
 - [ ] Fine-tuning con Transformers y selección CPU/GPU
 
 **inference-service**
-- [ ] Consumo del evento y registro del modelo
-- [ ] Carga del modelo desde MinIO y endpoint de predicción
+- [x] Consumo del evento y registro del modelo
+- [x] Carga del modelo desde MinIO y endpoint de predicción
 
 **Cliente**
 - [ ] Proyecto base y enrutado
