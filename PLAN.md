@@ -82,11 +82,11 @@ flowchart LR
 - [x] Guardado en MinIO y metadatos en su BD (PostgreSQL)
 
 **training-service**
-- [ ] Creación de entrenamientos y estados (en cola, entrenando, terminado, fallido)
-- [ ] Worker que consume la cola de RabbitMQ
-- [ ] Entrenamiento scikit-learn en CPU
-- [ ] Guardado de modelo en MinIO y métricas en su BD
-- [ ] Publicación del evento de modelo entrenado
+- [x] Creación de entrenamientos y estados (en cola, entrenando, terminado, fallido)
+- [x] Worker que consume la cola de RabbitMQ
+- [x] Entrenamiento scikit-learn en CPU
+- [x] Guardado de modelo en MinIO y métricas en su BD
+- [x] Publicación del evento de modelo entrenado
 - [ ] Fine-tuning con Transformers y selección CPU/GPU
 
 **inference-service**
