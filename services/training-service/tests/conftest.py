@@ -36,7 +36,7 @@ class FakeBroker:
     def __init__(self):
         self.jobs, self.events, self.broken = [], [], False
 
-    def publish_job(self, job_id):
+    def publish_job(self, job_id, algorithm):
         if self.broken:
             raise ConnectionError("sin cola")
         self.jobs.append(job_id)

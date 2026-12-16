@@ -43,8 +43,8 @@ def build_pipeline() -> Pipeline:
     ])
 
 
-def train(data: bytes, delimiter: str, text_col: str, label_col: str):
-    """Entrena y devuelve (modelo serializado, etiquetas, métricas)."""
+def prepare(data: bytes, delimiter: str, text_col: str, label_col: str):
+    """Carga y valida los ejemplos. Devuelve (textos, etiquetas, conteo, métricas vacías)."""
     texts, labels, skipped = load_examples(data, delimiter, text_col, label_col)
     counts = Counter(labels)
     if len(counts) < 2:
@@ -54,17 +54,33 @@ def train(data: bytes, delimiter: str, text_col: str, label_col: str):
                             "Revisa la columna de etiqueta.")
 
     metrics = {"examples": len(texts), "skipped_rows": skipped, "accuracy": None, "f1_macro": None}
+    return texts, labels, counts, metrics
+
+
+def holdout(texts: list[str], labels: list[str], counts: Counter):
+    """Aparta ~20 % para medir, o None si hay muy pocos datos."""
     n_test = max(math.ceil(len(texts) * 0.2), len(counts))
+    if min(counts.values()) < 2 or len(texts) < 10 or len(texts) - n_test < len(counts):
+        return None
+    return train_test_split(texts, labels, test_size=n_test, stratify=labels, random_state=42)
+
+
+def score(metrics: dict, expected, predicted) -> None:
+    metrics["accuracy"] = round(float(accuracy_score(expected, predicted)), 4)
+    metrics["f1_macro"] = round(float(f1_score(expected, predicted, average="macro")), 4)
+    metrics["test_examples"] = len(expected)
+
+
+def train(data: bytes, delimiter: str, text_col: str, label_col: str):
+    """Entrena y devuelve (modelo serializado, etiquetas, métricas)."""
+    texts, labels, counts, metrics = prepare(data, delimiter, text_col, label_col)
     try:
         # Se apartan ejemplos que el modelo no ve, para medirlo con honestidad.
-        if min(counts.values()) >= 2 and len(texts) >= 10 and len(texts) - n_test >= len(counts):
-            x_tr, x_te, y_tr, y_te = train_test_split(
-                texts, labels, test_size=n_test, stratify=labels, random_state=42
-            )
+        split = holdout(texts, labels, counts)
+        if split:
+            x_tr, x_te, y_tr, y_te = split
             predicted = build_pipeline().fit(x_tr, y_tr).predict(x_te)
-            metrics["accuracy"] = round(float(accuracy_score(y_te, predicted)), 4)
-            metrics["f1_macro"] = round(float(f1_score(y_te, predicted, average="macro")), 4)
-            metrics["test_examples"] = len(y_te)
+            score(metrics, y_te, predicted)
 
         model = build_pipeline().fit(texts, labels)  # el modelo final usa todos los datos
     except ValueError as e:

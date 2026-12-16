@@ -15,7 +15,13 @@ Son dos procesos con la misma imagen:
 | GET | `/jobs` | Lista (`limit`, `offset`) |
 | GET | `/jobs/{id}` | Estado (`queued`, `running`, `done`, `failed`), métricas y error |
 
-Hoy solo hay `logreg` (TF-IDF + regresión logística) en CPU. La GPU llega con Transformers.
+Hay dos algoritmos:
+
+- `logreg` (TF-IDF + regresión logística): rápido, solo CPU. Cola `training.jobs`.
+- `transformer` (fine-tuning de `distilbert-base-multilingual-cased`): `device` puede ser `auto`, `gpu` o `cpu`.
+  Cola `training.jobs.transformers`, atendida por `Dockerfile.transformers`. El dispositivo usado queda en `metrics.device`.
+
+Variables del worker de Transformers: `WORKER_QUEUE`, `BASE_MODEL`, `TRAIN_EPOCHS` (4), `TRAIN_BATCH_SIZE` (16), `HF_HOME` (caché del modelo base).
 
 ## Mensajes
 

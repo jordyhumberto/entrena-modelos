@@ -1,7 +1,9 @@
 FROM python:3.12-slim
 WORKDIR /srv
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Los modelos Transformers se usan en CPU para clasificar.
+RUN pip install --no-cache-dir torch==2.6.* --index-url https://download.pytorch.org/whl/cpu
+COPY requirements.txt requirements-transformers.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-transformers.txt
 COPY app app
 EXPOSE 8000
 # La API. El consumidor usa la misma imagen con: python -m app.consumer

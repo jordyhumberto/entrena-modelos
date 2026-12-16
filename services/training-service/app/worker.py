@@ -6,7 +6,7 @@ import time
 
 import pika
 
-from .broker import JOBS_QUEUE, RabbitBroker, declare_topology
+from .broker import RabbitBroker, declare_topology
 from .config import Settings
 from .db import init_db, make_engine, make_session_factory
 from .processing import process_job
@@ -41,8 +41,8 @@ def consume(settings: Settings, handle) -> None:
         # En un hilo aparte: así la conexión sigue viva aunque el entrenamiento sea largo.
         threading.Thread(target=work, daemon=True).start()
 
-    channel.basic_consume(queue=JOBS_QUEUE, on_message_callback=on_message)
-    log.info("Worker esperando trabajos")
+    channel.basic_consume(queue=settings.worker_queue, on_message_callback=on_message)
+    log.info("Worker esperando trabajos en %s", settings.worker_queue)
     channel.start_consuming()
 
 

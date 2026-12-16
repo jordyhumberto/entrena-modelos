@@ -9,6 +9,7 @@ from .broker import Broker
 from .db import DONE, FAILED, QUEUED, RUNNING, Job, now
 from .storage import Storage
 from .training import TrainingError, train
+from .transformer import train_transformer
 
 log = logging.getLogger("training-worker")
 
@@ -78,8 +79,14 @@ def process_job(
         job = db.get(Job, job_id)
     try:
         data = storage.get(job.dataset_bucket, job.dataset_key)
-        model, labels, metrics = train(data, job.delimiter, job.text_column, job.label_column)
-        key = f"models/{job.id}/{token}.joblib"
+        if job.algorithm == "transformer":
+            model, labels, metrics = train_transformer(
+                data, job.delimiter, job.text_column, job.label_column, job.device)
+            extension = "tar.gz"
+        else:
+            model, labels, metrics = train(data, job.delimiter, job.text_column, job.label_column)
+            extension = "joblib"
+        key = f"models/{job.id}/{token}.{extension}"
         storage.put(models_bucket, key, model)
     except TrainingError as e:
         _finish(Session, job_id, token, status=FAILED, error=str(e))

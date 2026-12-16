@@ -64,6 +64,12 @@ cp .env.example .env   # y cambia las contraseñas
 docker compose up -d --build
 ```
 
+Con una GPU NVIDIA, para que los Transformers la usen:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+```
+
 Y en otra terminal, la interfaz web (requiere Node 22), en `http://localhost:5173`:
 
 ```bash

@@ -9,9 +9,9 @@ class JobCreate(BaseModel):
     dataset_id: uuid.UUID
     text_column: str
     label_column: str
-    algorithm: Literal["logreg"] = "logreg"
-    # "gpu" llegará con los modelos de Transformers; hoy "auto" equivale a CPU.
-    device: Literal["cpu", "auto"] = "auto"
+    algorithm: Literal["logreg", "transformer"] = "logreg"
+    # La GPU solo sirve para "transformer"; "auto" usa la GPU si el worker la tiene.
+    device: Literal["cpu", "auto", "gpu"] = "auto"
 
 
 class JobOut(BaseModel):

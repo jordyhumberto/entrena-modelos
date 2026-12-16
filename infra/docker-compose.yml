@@ -94,6 +94,25 @@ services:
       minio:
         condition: service_healthy
 
+  training-worker-transformers:
+    build:
+      context: ../services/training-service
+      dockerfile: Dockerfile.transformers
+    environment:
+      <<: *training-env
+      WORKER_QUEUE: training.jobs.transformers
+      HF_HOME: /hf
+    volumes:
+      - hf_cache:/hf   # el modelo base se descarga una sola vez
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
   inference-service:
     build: ../services/inference-service
     environment: &inference-env
@@ -137,3 +156,4 @@ volumes:
   postgres_data:
   rabbitmq_data:
   minio_data:
+  hf_cache:

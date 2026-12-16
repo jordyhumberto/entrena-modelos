@@ -1,0 +1,3 @@
+# torch se instala aparte en el Dockerfile (versión CPU o CUDA).
+transformers==4.48.*
+safetensors>=0.4

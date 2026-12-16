@@ -13,6 +13,12 @@ const STATUS: Record<JobStatus, string> = {
 
 const pending = (job: Job) => job.status === "queued" || job.status === "running";
 
+function describe(job: Job) {
+  if (job.algorithm !== "transformer") return "Clásico";
+  const used = job.metrics?.device;
+  return used ? `Transformer (${used === "cuda" ? "GPU" : "CPU"})` : "Transformer";
+}
+
 export default function Trainings() {
   const datasets = useLoad(api.datasets);
   // Se refresca rápido mientras haya trabajos pendientes.
@@ -20,6 +26,7 @@ export default function Trainings() {
   const [params] = useSearchParams();
   const [datasetId, setDatasetId] = useState(params.get("dataset") ?? "");
   const [chosen, setChosen] = useState<{ text?: string; label?: string }>({});
+  const [algorithm, setAlgorithm] = useState("logreg");
   const [device, setDevice] = useState("auto");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -35,7 +42,8 @@ export default function Trainings() {
     setBusy(true);
     setProblem("");
     try {
-      await api.createJob({ dataset_id: datasetId, text_column: text, label_column: label, device });
+      await api.createJob({ dataset_id: datasetId, text_column: text, label_column: label, algorithm,
+        device: algorithm === "logreg" ? "cpu" : device });
       jobs.reload();
     } catch (e) {
       setProblem((e as Error).message);
@@ -67,12 +75,22 @@ export default function Trainings() {
         {dataset && columnSelect("Columna del texto", text, "text")}
         {dataset && columnSelect("Columna de la etiqueta", label, "label")}
         <label>
-          Dispositivo
-          <select value={device} onChange={(e) => setDevice(e.target.value)}>
-            <option value="auto">Automático (por ahora usa CPU)</option>
-            <option value="cpu">CPU</option>
+          Algoritmo
+          <select value={algorithm} onChange={(e) => setAlgorithm(e.target.value)}>
+            <option value="logreg">Clásico (rápido, solo CPU)</option>
+            <option value="transformer">Transformer (más lento, entiende mejor el texto)</option>
           </select>
         </label>
+        {algorithm === "transformer" && (
+          <label>
+            Dispositivo
+            <select value={device} onChange={(e) => setDevice(e.target.value)}>
+              <option value="auto">Automático (GPU si la hay)</option>
+              <option value="gpu">GPU</option>
+              <option value="cpu">CPU</option>
+            </select>
+          </label>
+        )}
         <button disabled={busy || !dataset || text === label}>{busy ? "Enviando…" : "Entrenar"}</button>
       </form>
       {(problem || jobs.error || datasets.error) && (
@@ -83,12 +101,13 @@ export default function Trainings() {
       {!!jobs.data?.length && (
         <table>
           <thead>
-            <tr><th>Datos</th><th>Estado</th><th>Precisión</th><th>F1</th><th>Creado</th><th /></tr>
+            <tr><th>Datos</th><th>Modelo</th><th>Estado</th><th>Precisión</th><th>F1</th><th>Creado</th><th /></tr>
           </thead>
           <tbody>
             {jobs.data.map((j) => (
               <tr key={j.id}>
                 <td>{nameOf(j.dataset_id)}</td>
+                <td>{describe(j)}</td>
                 <td>
                   <span className={`badge ${j.status}`}>{STATUS[j.status]}</span>
                   {j.error && <div className="error">{j.error}</div>}

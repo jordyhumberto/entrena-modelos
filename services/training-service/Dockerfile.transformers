@@ -1,0 +1,9 @@
+# Worker con PyTorch. Por defecto CPU; docker-compose.gpu.yml cambia TORCH_INDEX a CUDA.
+FROM python:3.12-slim
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
+WORKDIR /srv
+RUN pip install --no-cache-dir torch==2.6.* --index-url ${TORCH_INDEX}
+COPY requirements.txt requirements-transformers.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-transformers.txt
+COPY app app
+CMD ["python", "-m", "app.worker"]
