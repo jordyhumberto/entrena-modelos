@@ -94,10 +94,10 @@ flowchart LR
 - [x] Carga del modelo desde MinIO y endpoint de predicción
 
 **Cliente**
-- [ ] Proyecto base y enrutado
-- [ ] Pantalla Datasets (subir CSV, elegir columnas)
-- [ ] Pantalla Entrenamientos (crear, elegir CPU/GPU, ver estados)
-- [ ] Pantalla Clasificar (elegir modelo, escribir texto, ver resultado)
+- [x] Proyecto base y enrutado
+- [x] Pantalla Datasets (subir CSV, listar y borrar)
+- [x] Pantalla Entrenamientos (crear, elegir columnas, ver estados); la opción GPU llega con `feat/entrenamiento-gpu`
+- [x] Pantalla Clasificar (elegir modelo, escribir texto, ver resultado)
 
 **Transversal**
 - [ ] Pruebas automáticas por servicio
