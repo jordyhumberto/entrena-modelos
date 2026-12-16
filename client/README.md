@@ -1,0 +1,22 @@
+# client
+
+Interfaz web (React + Vite + TypeScript). Habla solo con el gateway.
+
+| Pantalla | Qué hace |
+|---|---|
+| `/datos` | Subir, listar y borrar CSV |
+| `/entrenamientos` | Elegir datos y columnas, entrenar y ver estados (se refresca solo) |
+| `/clasificar` | Elegir un modelo, escribir un texto y ver la etiqueta y su confianza |
+
+## Uso
+
+Con el backend levantado (`infra/`):
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # pruebas
+npm run build    # revisa tipos y genera dist/
+```
+
+`VITE_API_URL` cambia la dirección del gateway (ver `.env.example`).

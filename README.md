@@ -64,9 +64,17 @@ cp .env.example .env   # y cambia las contraseñas
 docker compose up -d --build
 ```
 
+Y en otra terminal, la interfaz web (requiere Node 22), en `http://localhost:5173`:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
 ## Estado del proyecto
 
-Fase 1 en curso. El backend ya permite subir un CSV, entrenar en CPU y clasificar textos por la API. Faltan la interfaz web y el entrenamiento con GPU.
+Fase 1 en curso. Ya se puede subir un CSV, entrenar en CPU y clasificar textos desde la web. Falta el entrenamiento con GPU.
 
 ## Forma de trabajo
 
