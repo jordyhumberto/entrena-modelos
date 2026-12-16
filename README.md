@@ -53,20 +53,20 @@ Detalle de tecnologías, pendientes y ramas en [PLAN.md](PLAN.md).
 ```
 client/      Cliente web (React)
 services/    Microservicios: gateway, datasets-service, training-service, inference-service
-infra/       Docker Compose con RabbitMQ y MinIO
+infra/       Docker Compose con PostgreSQL, RabbitMQ, MinIO y los servicios
 ```
 
-Para levantar la infraestructura compartida:
+Para levantar todo el backend (la API queda en `http://localhost:8000`):
 
 ```bash
 cd infra
 cp .env.example .env   # y cambia las contraseñas
-docker compose up -d
+docker compose up -d --build
 ```
 
 ## Estado del proyecto
 
-Fase inicial: definición de objetivos y arquitectura. La tecnología y el plan de desarrollo se documentarán en `PLAN.md`.
+Fase 1 en curso. El backend ya permite subir un CSV, entrenar en CPU y clasificar textos por la API. Faltan la interfaz web y el entrenamiento con GPU.
 
 ## Forma de trabajo
 
