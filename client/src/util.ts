@@ -18,6 +18,22 @@ export function checkFile(name: string): string | null {
   return null;
 }
 
+/** Lee los nombres de columna de la primera línea de un CSV (adivinando el separador). */
+export function parseHeader(text: string): string[] {
+  const first = text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0] ?? "";
+  const separators = [",", ";", "\t", "|"];
+  const sep = separators.reduce((best, s) => (first.split(s).length > first.split(best).length ? s : best));
+  return first.split(sep).map((c) => c.trim().replace(/^"|"$/g, "")).filter(Boolean);
+}
+
+/** Propone la columna del texto y la de la etiqueta de un archivo por clasificar. */
+export function guessColumns(header: string[]): { text: string; label: string } {
+  const find = (names: string[]) => header.find((h) => names.includes(h.toLowerCase()));
+  const text = find(["texto", "text", "mensaje"]) ?? header[0] ?? "";
+  const label = find(["categoria", "categoría", "etiqueta", "label"]);
+  return { text, label: label && label !== text ? label : "" };
+}
+
 export const percent = (value: number | null | undefined) =>
   value == null ? "—" : `${Math.round(value * 100)} %`;
 

@@ -36,6 +36,16 @@ class Predictor:
                 self._cache.popitem(last=False)
         return loaded
 
+    def predict_many(self, model: Model, texts: list[str], batch_size: int = 32) -> list[tuple[str, float]]:
+        """Devuelve (etiqueta, probabilidad) de la mejor opción para cada texto, en el mismo orden."""
+        pipeline = self._load(model)
+        result = []
+        for start in range(0, len(texts), batch_size):  # por tandas, para no llenar la memoria
+            for row in pipeline.predict_proba(texts[start:start + batch_size]):
+                best = max(range(len(row)), key=lambda i: row[i])
+                result.append((str(pipeline.classes_[best]), float(row[best])))
+        return result
+
     def predict(self, model: Model, text: str) -> list[tuple[str, float]]:
         """Devuelve (etiqueta, probabilidad) de mayor a menor."""
         pipeline = self._load(model)

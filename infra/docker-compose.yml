@@ -147,6 +147,7 @@ services:
       DATASETS_URL: http://datasets-service:8000
       TRAINING_URL: http://training-service:8000
       INFERENCE_URL: http://inference-service:8000
+      UPSTREAM_TIMEOUT: "120"   # clasificar un archivo grande puede tardar
     depends_on:
       - datasets-service
       - training-service
