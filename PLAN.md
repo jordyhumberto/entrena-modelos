@@ -98,6 +98,11 @@ flowchart LR
 - [x] Excluir filas y volver a incluirlas; cada entrenamiento guarda qué filas excluyó
 - [x] Corregir el texto o la etiqueta de una celda (las correcciones se guardan aparte, sin tocar el CSV original, y se pueden deshacer)
 
+**Ayuda al usuario**
+- [x] Plantilla CSV descargable e instrucciones en la pantalla Datos
+- [x] Aviso claro si se intenta subir un Excel (`.xlsx`)
+- [ ] (Opcional) Aceptar archivos Excel directamente
+
 **Cliente**
 - [x] Proyecto base y enrutado
 - [x] Pantalla Datasets (subir CSV, listar y borrar)

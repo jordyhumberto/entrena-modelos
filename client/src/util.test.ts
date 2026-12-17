@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { errorMessage } from "./api";
-import { percent, suggestColumns } from "./util";
+import { checkFile, percent, suggestColumns } from "./util";
 
 const column = (name: string, unique_count: number, is_label_candidate = false) =>
   ({ name, unique_count, is_label_candidate });
@@ -13,6 +13,15 @@ describe("suggestColumns", () => {
 
   it("sin candidata usa la segunda columna", () => {
     expect(suggestColumns([column("a", 9), column("b", 8)])).toEqual({ text: "a", label: "b" });
+  });
+});
+
+describe("checkFile", () => {
+  it("avisa cuando es un Excel o no es CSV", () => {
+    expect(checkFile("datos.CSV")).toBeNull();
+    expect(checkFile("datos.xlsx")).toContain("Excel");
+    expect(checkFile("datos.XLS")).toContain("Excel");
+    expect(checkFile("datos.txt")).toContain(".csv");
   });
 });
 

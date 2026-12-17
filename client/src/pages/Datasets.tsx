@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type Dataset } from "../api";
 import { useLoad } from "../hooks";
-import { date } from "../util";
+import { checkFile, date } from "../util";
 
 export default function Datasets() {
   const { data, error, reload } = useLoad(api.datasets);
@@ -15,6 +15,11 @@ export default function Datasets() {
     event.preventDefault();
     const form = event.currentTarget;
     if (!file) return;
+    const invalid = checkFile(file.name);
+    if (invalid) {
+      setProblem(invalid);
+      return;
+    }
     setBusy(true);
     setProblem("");
     try {
@@ -44,7 +49,24 @@ export default function Datasets() {
   return (
     <>
       <h1>Datos</h1>
-      <p>Sube un CSV con una columna de texto y otra con su etiqueta.</p>
+      <p>Sube un archivo CSV con ejemplos de texto y su etiqueta. Con eso se entrena un modelo que aprende a clasificar textos nuevos.</p>
+      <details className="card help" open={!data?.length}>
+        <summary>Cómo preparar tu archivo</summary>
+        <p>
+          <a href="/plantilla-datos.csv" download="plantilla-datos.csv">Descargar plantilla (CSV)</a>: ábrela con
+          Excel, borra los ejemplos y escribe los tuyos.
+        </p>
+        <ol>
+          <li>La <strong>primera fila</strong> son los nombres de las columnas. Déjalos como están o cámbialos, pero no los repitas.</li>
+          <li>Columna <strong>texto</strong>: lo que quieres clasificar (un mensaje, una frase, un comentario).</li>
+          <li>Columna <strong>categoria</strong>: la etiqueta correcta de ese texto, escrita <em>siempre igual</em> ("saludo", no "Saludo" a veces y "saludos" otras).</li>
+          <li>Una fila por ejemplo, sin filas ni columnas vacías en medio.</li>
+          <li>Pon <strong>al menos 2 etiquetas distintas</strong>, y conviene tener unos <strong>10 ejemplos o más por etiqueta</strong>. Con más ejemplos, mejores resultados.</li>
+          <li>Guarda como <strong>CSV UTF-8</strong>: en Excel, Archivo → Guardar como → "CSV UTF-8 (delimitado por comas)". Así no se pierden las tildes ni las eñes.</li>
+          <li>Tamaño máximo: 50 MB.</li>
+        </ol>
+        <p className="hint">Después de subirlo puedes revisar las filas, excluir las que no quieras o corregir celdas antes de entrenar.</p>
+      </details>
       <form className="card" onSubmit={upload}>
         <label>
           Archivo CSV
