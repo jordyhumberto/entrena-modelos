@@ -36,3 +36,6 @@ tr.excluded td:first-child, tr.excluded td:nth-child(2) { text-decoration: none;
 .cellbtn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 td.corrected { background: color-mix(in srgb, #c98a1b 14%, transparent); }
 .original { font-size: 0.8rem; opacity: 0.75; }
+.help { max-width: 40rem; }
+.help summary { cursor: pointer; font-weight: 600; }
+.help ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; }

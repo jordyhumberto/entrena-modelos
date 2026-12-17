@@ -46,7 +46,7 @@ def create_app(
     def upload_dataset(file: UploadFile = File(...), name: str | None = Form(None)) -> Dataset:
         filename = file.filename or "dataset.csv"
         if not filename.lower().endswith(".csv"):
-            raise HTTPException(422, "El archivo debe tener extensión .csv")
+            raise HTTPException(422, "El archivo debe ser un .csv. Si es un Excel, usa Archivo → Guardar como → CSV UTF-8.")
 
         f = file.file
         f.seek(0, 2)

@@ -46,7 +46,7 @@ def validate_csv(raw: BinaryIO) -> CsvInfo:
             raise InvalidCsv("El archivo está vacío.")
         names = [h.strip() for h in header]
         if len(names) < 2:
-            raise InvalidCsv("El CSV necesita al menos 2 columnas (texto y etiqueta).")
+            raise InvalidCsv("El CSV necesita al menos 2 columnas: una con el texto y otra con su etiqueta.")
         if any(not n for n in names):
             raise InvalidCsv("Hay columnas sin nombre en el encabezado.")
         if len(set(names)) != len(names):

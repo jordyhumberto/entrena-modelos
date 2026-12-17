@@ -8,6 +8,16 @@ export function suggestColumns(columns: Column[]): { text: string; label: string
   return { text, label };
 }
 
+/** Revisa el archivo antes de subirlo. Devuelve un mensaje si hay un problema evidente. */
+export function checkFile(name: string): string | null {
+  const lower = name.toLowerCase();
+  if (/\.xlsx?$/.test(lower)) {
+    return "Eso es un Excel. Ábrelo y usa Archivo → Guardar como → CSV UTF-8 (delimitado por comas), y sube ese archivo.";
+  }
+  if (!lower.endsWith(".csv")) return "El archivo debe terminar en .csv";
+  return null;
+}
+
 export const percent = (value: number | null | undefined) =>
   value == null ? "—" : `${Math.round(value * 100)} %`;
 
