@@ -13,6 +13,8 @@ class Settings:
     s3_secret_key: str | None = None
     s3_region: str = "us-east-1"
     models_bucket: str = "models"
+    # Qué cola consume este worker (la de Transformers usa otra imagen).
+    worker_queue: str = "training.jobs"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -26,4 +28,5 @@ class Settings:
             s3_secret_key=os.getenv("S3_SECRET_KEY") or None,
             s3_region=os.getenv("S3_REGION", d.s3_region),
             models_bucket=os.getenv("MODELS_BUCKET", d.models_bucket),
+            worker_queue=os.getenv("WORKER_QUEUE", d.worker_queue),
         )

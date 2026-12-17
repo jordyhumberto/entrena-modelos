@@ -64,6 +64,12 @@ cp .env.example .env   # y cambia las contraseñas
 docker compose up -d --build
 ```
 
+Con una GPU NVIDIA, para que los Transformers la usen:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+```
+
 Y en otra terminal, la interfaz web (requiere Node 22), en `http://localhost:5173`:
 
 ```bash
@@ -74,7 +80,7 @@ npm run dev
 
 ## Estado del proyecto
 
-Fase 1 en curso. Ya se puede subir un CSV, entrenar en CPU y clasificar textos desde la web. Falta el entrenamiento con GPU.
+Fase 1 en curso. Ya se puede subir un CSV, entrenar en CPU y clasificar textos desde la web. También se puede entrenar un modelo Transformer, en la GPU si la máquina tiene una.
 
 ## Forma de trabajo
 

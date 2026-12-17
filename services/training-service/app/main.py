@@ -40,6 +40,8 @@ def create_app(
 
     @app.post("/jobs", response_model=JobOut, status_code=201)
     def create_job(body: JobCreate) -> Job:
+        if body.algorithm == "logreg" and body.device == "gpu":
+            raise HTTPException(422, "El algoritmo clásico (logreg) solo usa CPU")
         try:
             dataset = datasets.get(str(body.dataset_id))
         except DatasetsUnavailable:
@@ -62,13 +64,13 @@ def create_app(
             text_column=body.text_column,
             label_column=body.label_column,
             algorithm=body.algorithm,
-            device="cpu",
+            device="cpu" if body.algorithm == "logreg" else body.device,
         )
         with Session() as db:
             db.add(job)
             db.commit()
         try:
-            broker.publish_job(job.id)
+            broker.publish_job(job.id, job.algorithm)
         except Exception:
             log.exception("No se pudo encolar el trabajo %s", job.id)
             with Session() as db:

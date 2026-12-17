@@ -7,6 +7,11 @@ import joblib
 
 from .db import Model
 from .storage import Storage
+from .transformer import load_transformer
+
+
+def load_joblib(data: bytes):
+    return joblib.load(io.BytesIO(data))
 
 
 class Predictor:
@@ -22,7 +27,9 @@ class Predictor:
             if model.key in self._cache:
                 self._cache.move_to_end(model.key)
                 return self._cache[model.key]
-        loaded = joblib.load(io.BytesIO(self._storage.get(model.bucket, model.key)))
+        data = self._storage.get(model.bucket, model.key)
+        loader = load_transformer if model.algorithm == "transformer" else load_joblib
+        loaded = loader(data)
         with self._lock:
             self._cache[model.key] = loaded
             while len(self._cache) > self._size:

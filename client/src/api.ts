@@ -18,6 +18,7 @@ export interface Metrics {
   accuracy: number | null;
   f1_macro: number | null;
   test_examples?: number;
+  device?: "cpu" | "cuda"; // dispositivo realmente usado
 }
 export type JobStatus = "queued" | "running" | "done" | "failed";
 export interface Job {
@@ -26,6 +27,7 @@ export interface Job {
   dataset_id: string;
   text_column: string;
   label_column: string;
+  algorithm: string;
   device: string;
   metrics: Metrics | null;
   error: string | null;
@@ -80,7 +82,7 @@ export const api = {
   },
   deleteDataset: (id: string) => request<void>(`/datasets/${id}`, { method: "DELETE" }),
   jobs: () => request<Job[]>("/jobs?limit=200"),
-  createJob: (job: { dataset_id: string; text_column: string; label_column: string; device: string }) =>
+  createJob: (job: { dataset_id: string; text_column: string; label_column: string; algorithm: string; device: string }) =>
     request<Job>("/jobs", json(job)),
   models: () => request<Model[]>("/models?limit=200"),
   predict: (id: string, text: string) => request<Prediction>(`/models/${id}/predict`, json({ text })),
