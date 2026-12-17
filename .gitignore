@@ -12,6 +12,13 @@ node_modules/
 dist/
 .vite/
 
+# Terraform (el estado puede contener secretos)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
 # Entorno y secretos
 .env
 infra/.env
