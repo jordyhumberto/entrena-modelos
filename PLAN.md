@@ -99,6 +99,14 @@ flowchart LR
 - [x] Pantalla Entrenamientos (crear, elegir columnas, ver estados); la opción GPU llega con `feat/entrenamiento-gpu`
 - [x] Pantalla Clasificar (elegir modelo, escribir texto, ver resultado)
 
+**Fase 2 (AWS)**: ver pasos y ramas en [docs/fase-2-aws.md](docs/fase-2-aws.md)
+- [ ] Estado remoto de Terraform y alerta de presupuesto
+- [ ] Red, grupos de seguridad y repositorios ECR
+- [ ] S3, RDS, Amazon MQ y secretos
+- [ ] ECS Fargate, balanceador y servicios
+- [ ] Cliente en S3 + CloudFront
+- [ ] Prueba completa y `terraform destroy`
+
 **Transversal**
 - [ ] Pruebas automáticas por servicio
 - [x] Docker Compose completo, incluida la GPU
@@ -133,6 +141,8 @@ Cada fase añade una sola cosa nueva respecto a la anterior.
 Todo corre en local (Docker Compose o procesos sueltos), sin cuentas ni costos en la nube.
 
 ### Fase 2: lista para AWS (ECS Fargate)
+> Plan detallado, costos y pasos en [docs/fase-2-aws.md](docs/fase-2-aws.md).
+
 Se despliega en servicios de AWS, y la infraestructura se describe con Terraform. Para que el salto sea sencillo, **la fase 1 se diseña ya pensando en ella**:
 
 | Principio (aplica desde la fase 1) | Fase 1 (local) | Fase 2 (AWS) |
@@ -186,4 +196,10 @@ Alternativas que se descartaron por ahora para no repetir trabajo, pero que se q
 
 ## 11. Decisiones pendientes
 
-1. Ninguna por ahora.
+Para empezar la fase 2 (detalle en [docs/fase-2-aws.md](docs/fase-2-aws.md), sección 10):
+
+1. Cuenta de AWS y usuario que no sea el raíz.
+2. Región (recomendada: `us-east-1`).
+3. GPU en la fase 2: Transformers en CPU (recomendado) o instancia EC2 con GPU.
+4. Dominio propio: por defecto no.
+5. Correo para las alertas de presupuesto.
