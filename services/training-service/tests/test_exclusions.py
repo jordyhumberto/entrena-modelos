@@ -42,3 +42,29 @@ def test_agrega_la_columna_nueva_a_una_tabla_vieja():
     init_db(engine)
     with engine.connect() as conn:
         assert "excluded_rows" in [r[1] for r in conn.execute(text("PRAGMA table_info(jobs)"))]
+
+
+def test_las_correcciones_se_guardan_y_se_aplican(client, datasets, Session, storage, broker):
+    datasets.edits = {"0": {"categoria": "despedida"}}  # una fila de saludo pasa a despedida
+    body = {"dataset_id": DATASET_ID, "text_column": "texto", "label_column": "categoria"}
+    job_id = client.post("/jobs", json=body).json()["id"]
+    assert get(Session, job_id).edits == {"0": {"categoria": "despedida"}}
+    run(job_id, Session, storage, broker)
+    assert get(Session, job_id).metrics["edited_cells"] == 1
+
+
+def test_correcciones_cambian_los_datos_de_entrenamiento():
+    from app.training import load_examples
+
+    data = b"texto,tipo\nhola,a\nadios,b\nchao,b\n"
+    texts, labels, _, _, corrected = load_examples(
+        data, ",", "texto", "tipo", edits={1: {"tipo": "a"}, "2": {"texto": "hasta luego"}})
+    assert labels == ["a", "a", "b"] and texts == ["hola", "adios", "hasta luego"] and corrected == 2
+
+
+def test_no_se_corrigen_filas_excluidas():
+    from app.training import load_examples
+
+    data = b"texto,tipo\nhola,a\nadios,b\n"
+    *_, corrected = load_examples(data, ",", "texto", "tipo", frozenset({1}), {1: {"tipo": "a"}})
+    assert corrected == 0

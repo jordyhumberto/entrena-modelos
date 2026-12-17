@@ -12,12 +12,14 @@ export interface Dataset {
   row_count: number;
   columns: Column[];
   excluded_count: number;
+  edited_count: number;
   created_at: string;
 }
 export interface DataRow {
   index: number;
   values: string[];
   excluded: boolean;
+  originals: Record<string, string>; // celdas corregidas: columna -> valor original
 }
 export interface RowsPage {
   columns: string[];
@@ -100,6 +102,10 @@ export const api = {
   dataset: (id: string) => request<Dataset>(`/datasets/${id}`),
   setExcluded: (id: string, rows: number[], excluded: boolean) =>
     request<{ excluded_count: number }>(`/datasets/${id}/exclusions`, json({ rows, excluded })),
+  editCell: (id: string, row: number, column: string, value: string | null) =>
+    request<{ edited_count: number }>(`/datasets/${id}/edits`, { ...json({ row, column, value }), method: "PUT" }),
+  revertAllEdits: (id: string) =>
+    request<{ edited_count: number }>(`/datasets/${id}/edits`, { method: "DELETE" }),
   restoreAll: (id: string) =>
     request<{ excluded_count: number }>(`/datasets/${id}/exclusions`, { method: "DELETE" }),
   deleteDataset: (id: string) => request<void>(`/datasets/${id}`, { method: "DELETE" }),

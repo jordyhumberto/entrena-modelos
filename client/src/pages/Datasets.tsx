@@ -62,7 +62,7 @@ export default function Datasets() {
       {!!data?.length && (
         <table>
           <thead>
-            <tr><th>Nombre</th><th>Filas</th><th>Excluidas</th><th>Columnas</th><th>Subido</th><th /></tr>
+            <tr><th>Nombre</th><th>Filas</th><th>Excluidas</th><th>Corregidas</th><th>Columnas</th><th>Subido</th><th /></tr>
           </thead>
           <tbody>
             {data.map((d) => (
@@ -70,6 +70,7 @@ export default function Datasets() {
                 <td>{d.name}</td>
                 <td>{d.row_count}</td>
                 <td>{d.excluded_count || "—"}</td>
+                <td>{d.edited_count || "—"}</td>
                 <td>{d.columns.map((c) => c.name).join(", ")}</td>
                 <td>{date(d.created_at)}</td>
                 <td className="actions">

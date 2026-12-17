@@ -32,3 +32,7 @@ tr.excluded td { opacity: 0.45; text-decoration: line-through; }
 tr.excluded td:first-child, tr.excluded td:nth-child(2) { text-decoration: none; opacity: 1; }
 .cell { max-width: 24rem; overflow-wrap: anywhere; }
 .pager { display: flex; gap: 1rem; align-items: center; }
+.cellbtn { all: unset; cursor: text; display: block; min-width: 3rem; width: 100%; }
+.cellbtn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+td.corrected { background: color-mix(in srgb, #c98a1b 14%, transparent); }
+.original { font-size: 0.8rem; opacity: 0.75; }

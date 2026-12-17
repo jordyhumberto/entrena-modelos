@@ -2,7 +2,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, BigInteger, DateTime, Integer, String, create_engine
+from sqlalchemy import JSON, BigInteger, DateTime, Integer, String, Text, create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -36,6 +36,17 @@ class ExcludedRow(Base):
 
     dataset_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     row_index: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+
+class CellEdit(Base):
+    """Corrección de una celda. El CSV original no se toca: esto se aplica por encima."""
+
+    __tablename__ = "cell_edits"
+
+    dataset_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    row_index: Mapped[int] = mapped_column(Integer, primary_key=True)
+    column: Mapped[str] = mapped_column(String(200), primary_key=True)
+    value: Mapped[str] = mapped_column(Text)
 
 
 def make_engine(url: str) -> Engine:

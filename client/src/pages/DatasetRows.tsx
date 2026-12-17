@@ -16,6 +16,7 @@ export default function DatasetRows() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<{ row: number; column: string; text: string } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -55,6 +56,36 @@ export default function DatasetRows() {
     }
   }
 
+  async function saveCell(value: string | null) {
+    if (!editing) return;
+    const { row, column } = editing;
+    setEditing(null);
+    setBusy(true);
+    try {
+      await api.editCell(id, row, column, value);
+      dataset.reload();
+      await load();
+    } catch (e) {
+      setProblem((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function revertAllEdits() {
+    if (!window.confirm("¿Deshacer todas las correcciones y volver a los valores originales?")) return;
+    setBusy(true);
+    try {
+      await api.revertAllEdits(id);
+      dataset.reload();
+      await load();
+    } catch (e) {
+      setProblem((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function restoreAll() {
     if (!window.confirm("¿Volver a incluir todas las filas excluidas?")) return;
     setBusy(true);
@@ -83,6 +114,13 @@ export default function DatasetRows() {
           {d.row_count} filas, {d.excluded_count} excluidas: se entrenará con{" "}
           <strong>{d.row_count - d.excluded_count}</strong>. Excluir no borra nada y se puede deshacer.{" "}
           {d.excluded_count > 0 && <button className="plain" disabled={busy} onClick={restoreAll}>Volver a incluir todas</button>}
+        </p>
+      )}
+      {d && (
+        <p>
+          Haz clic en una celda para corregirla. El archivo original no cambia: ves el valor corregido
+          {" "}({d.edited_count} celdas corregidas){" "}
+          {d.edited_count > 0 && <button className="plain" disabled={busy} onClick={revertAllEdits}>Deshacer todas las correcciones</button>}
         </p>
       )}
 
@@ -118,7 +156,39 @@ export default function DatasetRows() {
                 <tr key={r.index} className={r.excluded ? "excluded" : ""}>
                   <td><input type="checkbox" aria-label={`Fila ${r.index + 1}`} checked={selected.has(r.index)} onChange={() => toggle(r.index)} /></td>
                   <td>{r.index + 1}{r.excluded && <span className="badge failed">excluida</span>}</td>
-                  {r.values.map((v, i) => <td key={i} className="cell">{v}</td>)}
+                  {r.values.map((v, i) => {
+                    const column = page.columns[i];
+                    const original = r.originals[column];
+                    if (editing?.row === r.index && editing.column === column) {
+                      return (
+                        <td key={i}>
+                          <input autoFocus aria-label={`Corregir ${column}`} value={editing.text}
+                            onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") void saveCell(editing.text);
+                              if (e.key === "Escape") setEditing(null);
+                            }}
+                            onBlur={() => setEditing(null)} />
+                        </td>
+                      );
+                    }
+                    return (
+                      <td key={i} className={`cell${original !== undefined ? " corrected" : ""}`}>
+                        <button className="cellbtn" title="Corregir" disabled={busy}
+                          onClick={() => setEditing({ row: r.index, column, text: v })}>{v || " "}</button>
+                        {original !== undefined && (
+                          <div className="original">
+                            Original: {original || "(vacío)"}{" "}
+                            <button className="plain" disabled={busy}
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => api.editCell(id, r.index, column, null).then(() => { dataset.reload(); return load(); })}>
+                              Deshacer
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>

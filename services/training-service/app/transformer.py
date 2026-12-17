@@ -80,9 +80,9 @@ def pack(directory: str) -> bytes:
 
 
 def train_transformer(data: bytes, delimiter: str, text_col: str, label_col: str, device: str,
-                      excluded=frozenset()):
+                      excluded=frozenset(), edits=None):
     """Entrena y devuelve (modelo empaquetado, etiquetas, métricas)."""
-    texts, labels, counts, metrics = prepare(data, delimiter, text_col, label_col, excluded)
+    texts, labels, counts, metrics = prepare(data, delimiter, text_col, label_col, excluded, edits)
     import torch
 
     device = resolve_device(device, torch.cuda.is_available())

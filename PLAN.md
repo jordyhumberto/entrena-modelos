@@ -96,7 +96,7 @@ flowchart LR
 **Revisión de datasets**
 - [x] Ver las filas de un dataset (paginación, búsqueda y filtro)
 - [x] Excluir filas y volver a incluirlas; cada entrenamiento guarda qué filas excluyó
-- [ ] Corregir el texto o la etiqueta de una fila (las correcciones se guardarían aparte, sin tocar el CSV original)
+- [x] Corregir el texto o la etiqueta de una celda (las correcciones se guardan aparte, sin tocar el CSV original, y se pueden deshacer)
 
 **Cliente**
 - [x] Proyecto base y enrutado
