@@ -112,6 +112,14 @@ flowchart LR
 - [x] Pantalla Entrenamientos (crear, elegir columnas, ver estados); la opción GPU llega con `feat/entrenamiento-gpu`
 - [x] Pantalla Clasificar (elegir modelo, escribir texto, ver resultado)
 
+**Fase 3 (Kubernetes local)**: ver pasos y ramas en [docs/fase-3-kubernetes.md](docs/fase-3-kubernetes.md)
+- [ ] Clúster k3d con registro local e ingress-nginx
+- [ ] Imagen de la web (nginx) para servirla desde el clúster
+- [ ] PostgreSQL, RabbitMQ y MinIO en el clúster (StatefulSets)
+- [ ] Deployments, Services y sondas de los servicios
+- [ ] Ingress y prueba completa desde el navegador
+- [ ] Escalado de workers, HPA y autorreparación (opcional: KEDA)
+
 **Fase 2 (AWS)**: ver pasos y ramas en [docs/fase-2-aws.md](docs/fase-2-aws.md)
 - [ ] Estado remoto de Terraform y alerta de presupuesto
 - [ ] Red, grupos de seguridad y repositorios ECR
@@ -176,6 +184,8 @@ Reglas para no cerrarnos puertas:
 - Los servicios no guardan estado propio: se pueden apagar y volver a levantar sin perder nada.
 
 ### Fase 3: Kubernetes en local
+> Plan detallado, pasos y ramas en [docs/fase-3-kubernetes.md](docs/fase-3-kubernetes.md). Se hará **antes** que la fase 2, porque no necesita cuenta de nube ni cuesta dinero.
+
 Opcional y con fines de aprendizaje. Se prueba en local con `k3d` (más ligero que `kind` y fácil de exponer al navegador), sin costo. Se instala el mismo controlador de entrada que se usará en EKS (ingress-nginx) en lugar del Traefik que trae K3s. Como los servicios ya cumplen las reglas de la fase 2, solo hay que escribir los archivos de despliegue (Deployments, Services, Ingress, HPA); el código no cambia.
 
 ### Fase 4: Kubernetes en AWS (EKS)
@@ -208,6 +218,8 @@ Alternativas que se descartaron por ahora para no repetir trabajo, pero que se q
 - **Kubernetes integrado de Docker Desktop**: opción de un solo nodo, sin instalar nada extra.
 
 ## 11. Decisiones pendientes
+
+Para empezar la fase 3 (detalle en [docs/fase-3-kubernetes.md](docs/fase-3-kubernetes.md), sección 10): instalar `k3d`, revisar la memoria de Docker Desktop y decidir si se incluye KEDA.
 
 Para empezar la fase 2 (detalle en [docs/fase-2-aws.md](docs/fase-2-aws.md), sección 10):
 
