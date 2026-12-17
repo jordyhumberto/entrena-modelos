@@ -87,7 +87,7 @@ flowchart LR
 - [x] Entrenamiento scikit-learn en CPU
 - [x] Guardado de modelo en MinIO y métricas en su BD
 - [x] Publicación del evento de modelo entrenado
-- [ ] Fine-tuning con Transformers y selección CPU/GPU
+- [x] Fine-tuning con Transformers y selección CPU/GPU (cola y worker propios; GPU con `docker-compose.gpu.yml`)
 
 **inference-service**
 - [x] Consumo del evento y registro del modelo
@@ -101,7 +101,7 @@ flowchart LR
 
 **Transversal**
 - [ ] Pruebas automáticas por servicio
-- [ ] Docker Compose completo, incluida la GPU
+- [x] Docker Compose completo, incluida la GPU
 
 ## 7. Ramas
 

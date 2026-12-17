@@ -80,7 +80,7 @@ npm run dev
 
 ## Estado del proyecto
 
-Fase 1 en curso. Ya se puede subir un CSV, entrenar en CPU y clasificar textos desde la web. Falta el entrenamiento con GPU.
+Fase 1 en curso. Ya se puede subir un CSV, entrenar en CPU y clasificar textos desde la web. También se puede entrenar un modelo Transformer, en la GPU si la máquina tiene una.
 
 ## Forma de trabajo
 
