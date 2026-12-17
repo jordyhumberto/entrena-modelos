@@ -101,6 +101,7 @@ flowchart LR
 **Ayuda al usuario**
 - [x] Plantilla CSV descargable e instrucciones en la pantalla Datos
 - [x] Aviso claro si se intenta subir un Excel (`.xlsx`)
+- [x] Guía paso a paso del entrenamiento y uso de los modelos (pantalla `/guia`)
 - [ ] (Opcional) Aceptar archivos Excel directamente
 
 **Cliente**

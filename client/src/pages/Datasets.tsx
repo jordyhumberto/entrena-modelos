@@ -52,6 +52,7 @@ export default function Datasets() {
       <p>Sube un archivo CSV con ejemplos de texto y su etiqueta. Con eso se entrena un modelo que aprende a clasificar textos nuevos.</p>
       <details className="card help" open={!data?.length}>
         <summary>Cómo preparar tu archivo</summary>
+        <p className="hint">¿Primera vez? Mira la <Link to="/guia">guía paso a paso</Link>.</p>
         <p>
           <a href="/plantilla-datos.csv" download="plantilla-datos.csv">Descargar plantilla (CSV)</a>: ábrela con
           Excel, borra los ejemplos y escribe los tuyos.

@@ -4,6 +4,7 @@ Interfaz web (React + Vite + TypeScript). Habla solo con el gateway.
 
 | Pantalla | Qué hace |
 |---|---|
+| `/guia` | Guía paso a paso: entrenar y usar los modelos |
 | `/datos` | Instrucciones y plantilla (`public/plantilla-datos.csv`), subir, listar y borrar CSV |
 | `/datos/:id` | Ver las filas, buscar, excluirlas o volver a incluirlas, y corregir celdas con un clic |
 | `/entrenamientos` | Elegir datos y columnas, entrenar y ver estados (se refresca solo) |
