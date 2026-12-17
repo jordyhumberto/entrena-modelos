@@ -93,6 +93,11 @@ flowchart LR
 - [x] Consumo del evento y registro del modelo
 - [x] Carga del modelo desde MinIO y endpoint de predicción
 
+**Revisión de datasets**
+- [x] Ver las filas de un dataset (paginación, búsqueda y filtro)
+- [x] Excluir filas y volver a incluirlas; cada entrenamiento guarda qué filas excluyó
+- [ ] Corregir el texto o la etiqueta de una fila (las correcciones se guardarían aparte, sin tocar el CSV original)
+
 **Cliente**
 - [x] Proyecto base y enrutado
 - [x] Pantalla Datasets (subir CSV, listar y borrar)

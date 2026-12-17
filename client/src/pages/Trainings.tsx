@@ -69,7 +69,7 @@ export default function Trainings() {
           Datos
           <select required value={datasetId} onChange={(e) => { setDatasetId(e.target.value); setChosen({}); }}>
             <option value="">Elige un archivo…</option>
-            {datasets.data?.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.row_count} filas)</option>)}
+            {datasets.data?.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.row_count - d.excluded_count} filas{d.excluded_count ? `, ${d.excluded_count} excluidas` : ""})</option>)}
           </select>
         </label>
         {dataset && columnSelect("Columna del texto", text, "text")}
