@@ -25,3 +25,10 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--line)
 h2 { margin: 0; }
 .score { display: grid; grid-template-columns: 8rem 1fr 4rem; gap: 0.5rem; align-items: center; }
 .score meter { width: 100%; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+.toolbar form { display: flex; gap: 0.4rem; }
+.spacer { flex: 1; }
+tr.excluded td { opacity: 0.45; text-decoration: line-through; }
+tr.excluded td:first-child, tr.excluded td:nth-child(2) { text-decoration: none; opacity: 1; }
+.cell { max-width: 24rem; overflow-wrap: anywhere; }
+.pager { display: flex; gap: 1rem; align-items: center; }

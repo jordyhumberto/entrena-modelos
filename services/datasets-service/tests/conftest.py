@@ -22,6 +22,9 @@ class FakeStorage:
     def put(self, key, fileobj, content_type):
         self.files[key] = fileobj.read()
 
+    def get(self, key):
+        return self.files[key]
+
     def delete(self, key):
         self.files.pop(key, None)
 

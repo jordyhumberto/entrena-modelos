@@ -47,6 +47,7 @@ class FakeBroker:
 
 class FakeDatasets:
     down = False
+    excluded: list = []
 
     def get(self, dataset_id):
         if self.down:
@@ -54,7 +55,8 @@ class FakeDatasets:
         if dataset_id != DATASET_ID:
             return None
         return {"storage_bucket": "datasets", "storage_key": "d.csv", "delimiter": ",",
-                "columns": [{"name": "texto"}, {"name": "categoria"}]}
+                "columns": [{"name": "texto"}, {"name": "categoria"}],
+                "excluded_rows": self.excluded}
 
 
 @pytest.fixture

@@ -3,7 +3,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, String, Text, create_engine
+from sqlalchemy import JSON, DateTime, String, Text, create_engine, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -30,6 +30,8 @@ class Job(Base):
     delimiter: Mapped[str] = mapped_column(String(1))
     text_column: Mapped[str] = mapped_column(String(200))
     label_column: Mapped[str] = mapped_column(String(200))
+    # Filas que el usuario excluyó al pedir el entrenamiento: queda guardado con qué datos se hizo.
+    excluded_rows: Mapped[list | None] = mapped_column(JSON, default=None)
     algorithm: Mapped[str] = mapped_column(String(30))
     device: Mapped[str] = mapped_column(String(10))
     metrics: Mapped[dict | None] = mapped_column(JSON, default=None)
@@ -52,11 +54,24 @@ def make_session_factory(engine: Engine) -> sessionmaker:
     return sessionmaker(engine, expire_on_commit=False)
 
 
+def add_missing_columns(engine: Engine) -> None:
+    """Añade a tablas ya creadas las columnas nuevas (hasta que haya migraciones con Alembic)."""
+    existing = {c["name"] for c in inspect(engine).get_columns("jobs")}
+    for column in Job.__table__.columns:
+        if column.name in existing:
+            continue
+        if not column.nullable:
+            raise RuntimeError(f"La columna nueva {column.name} debe aceptar nulos o necesita una migración")
+        with engine.begin() as conn:
+            conn.execute(text(f"ALTER TABLE jobs ADD COLUMN {column.name} {column.type.compile(engine.dialect)}"))
+
+
 def init_db(engine: Engine, attempts: int = 5) -> None:
     """Crea las tablas. Reintenta porque la API y los workers pueden arrancar a la vez."""
     for attempt in range(1, attempts + 1):
         try:
             Base.metadata.create_all(engine)
+            add_missing_columns(engine)
             return
         except Exception:
             if attempt == attempts:

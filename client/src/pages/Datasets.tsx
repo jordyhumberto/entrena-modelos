@@ -62,16 +62,18 @@ export default function Datasets() {
       {!!data?.length && (
         <table>
           <thead>
-            <tr><th>Nombre</th><th>Filas</th><th>Columnas</th><th>Subido</th><th /></tr>
+            <tr><th>Nombre</th><th>Filas</th><th>Excluidas</th><th>Columnas</th><th>Subido</th><th /></tr>
           </thead>
           <tbody>
             {data.map((d) => (
               <tr key={d.id}>
                 <td>{d.name}</td>
                 <td>{d.row_count}</td>
+                <td>{d.excluded_count || "—"}</td>
                 <td>{d.columns.map((c) => c.name).join(", ")}</td>
                 <td>{date(d.created_at)}</td>
                 <td className="actions">
+                  <Link to={`/datos/${d.id}`}>Revisar</Link>
                   <Link to={`/entrenamientos?dataset=${d.id}`}>Entrenar</Link>
                   <button className="plain" onClick={() => remove(d)}>Borrar</button>
                 </td>

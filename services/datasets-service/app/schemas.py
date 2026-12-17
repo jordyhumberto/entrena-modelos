@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ColumnOut(BaseModel):
@@ -22,3 +22,31 @@ class DatasetOut(BaseModel):
     storage_bucket: str
     storage_key: str
     created_at: datetime
+    excluded_count: int = 0
+
+
+class DatasetDetail(DatasetOut):
+    excluded_rows: list[int] = []
+
+
+class RowOut(BaseModel):
+    index: int
+    values: list[str]
+    excluded: bool
+
+
+class RowsPage(BaseModel):
+    columns: list[str]
+    total: int
+    offset: int
+    limit: int
+    rows: list[RowOut]
+
+
+class ExclusionChange(BaseModel):
+    rows: list[int] = Field(min_length=1, max_length=10_000)
+    excluded: bool
+
+
+class ExclusionResult(BaseModel):
+    excluded_count: int

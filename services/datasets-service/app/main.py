@@ -3,14 +3,18 @@ import uuid
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 
+from typing import Literal
+
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.engine import Engine
 
 from .config import Settings
 from .csv_validation import InvalidCsv, validate_csv
-from .db import Base, Dataset, make_engine, make_session_factory
-from .schemas import DatasetOut
+from .db import Base, Dataset, ExcludedRow, make_engine, make_session_factory
+from .rows import read_page, valid_indices
+from .schemas import (DatasetDetail, DatasetOut, ExclusionChange, ExclusionResult,
+                      RowOut, RowsPage)
 from .storage import S3Storage, Storage
 
 
@@ -82,20 +86,74 @@ def create_app(
             raise
         return dataset
 
-    @app.get("/datasets", response_model=list[DatasetOut])
-    def list_datasets(limit: int = 50, offset: int = 0) -> list[Dataset]:
-        limit = max(1, min(limit, 200))
-        with Session() as db:
-            q = select(Dataset).order_by(Dataset.created_at.desc()).limit(limit).offset(max(offset, 0))
-            return list(db.scalars(q))
-
-    @app.get("/datasets/{dataset_id}", response_model=DatasetOut)
-    def get_dataset(dataset_id: str) -> Dataset:
+    def find(dataset_id: str) -> Dataset:
         with Session() as db:
             dataset = db.get(Dataset, dataset_id)
         if dataset is None:
             raise HTTPException(404, "Dataset no encontrado")
         return dataset
+
+    def excluded_set(dataset_id: str) -> set[int]:
+        with Session() as db:
+            return set(db.scalars(select(ExcludedRow.row_index).where(ExcludedRow.dataset_id == dataset_id)))
+
+    @app.get("/datasets", response_model=list[DatasetOut])
+    def list_datasets(limit: int = 50, offset: int = 0) -> list[DatasetOut]:
+        limit = max(1, min(limit, 200))
+        with Session() as db:
+            q = select(Dataset).order_by(Dataset.created_at.desc()).limit(limit).offset(max(offset, 0))
+            datasets = list(db.scalars(q))
+            counts = dict(db.execute(
+                select(ExcludedRow.dataset_id, func.count()).group_by(ExcludedRow.dataset_id)
+            ).tuples().all())
+        return [DatasetOut.model_validate(d).model_copy(update={"excluded_count": counts.get(d.id, 0)})
+                for d in datasets]
+
+    @app.get("/datasets/{dataset_id}", response_model=DatasetDetail)
+    def get_dataset(dataset_id: str) -> DatasetDetail:
+        dataset, excluded = find(dataset_id), sorted(excluded_set(dataset_id))
+        return DatasetDetail.model_validate(dataset).model_copy(
+            update={"excluded_count": len(excluded), "excluded_rows": excluded})
+
+    @app.get("/datasets/{dataset_id}/rows", response_model=RowsPage)
+    def list_rows(dataset_id: str, offset: int = 0, limit: int = 50, q: str = "",
+                  view: Literal["all", "included", "excluded"] = "all") -> RowsPage:
+        dataset = find(dataset_id)
+        limit, offset = max(1, min(limit, 200)), max(offset, 0)
+        data = storage.get(dataset.storage_key)
+        columns, total, rows = read_page(data, dataset.delimiter, excluded_set(dataset_id),
+                                         view=view, q=q, offset=offset, limit=limit)
+        return RowsPage(columns=columns, total=total, offset=offset, limit=limit,
+                        rows=[RowOut(index=r.index, values=r.values, excluded=r.excluded) for r in rows])
+
+    @app.post("/datasets/{dataset_id}/exclusions", response_model=ExclusionResult)
+    def change_exclusions(dataset_id: str, body: ExclusionChange) -> ExclusionResult:
+        """Excluye o vuelve a incluir filas. Repetir la misma petición no cambia nada."""
+        dataset = find(dataset_id)
+        rows = set(body.rows)
+        unknown = rows - valid_indices(storage.get(dataset.storage_key), dataset.delimiter)
+        if unknown:
+            raise HTTPException(422, f"Filas que no existen: {sorted(unknown)[:10]}")
+        with Session() as db:
+            if body.excluded:
+                already = set(db.scalars(select(ExcludedRow.row_index).where(
+                    ExcludedRow.dataset_id == dataset_id, ExcludedRow.row_index.in_(rows))))
+                db.add_all(ExcludedRow(dataset_id=dataset_id, row_index=i) for i in rows - already)
+            else:
+                db.execute(delete(ExcludedRow).where(
+                    ExcludedRow.dataset_id == dataset_id, ExcludedRow.row_index.in_(rows)))
+            db.commit()
+            count = db.scalar(select(func.count()).select_from(ExcludedRow)
+                              .where(ExcludedRow.dataset_id == dataset_id))
+        return ExclusionResult(excluded_count=count)
+
+    @app.delete("/datasets/{dataset_id}/exclusions", response_model=ExclusionResult)
+    def restore_all(dataset_id: str) -> ExclusionResult:
+        find(dataset_id)
+        with Session() as db:
+            db.execute(delete(ExcludedRow).where(ExcludedRow.dataset_id == dataset_id))
+            db.commit()
+        return ExclusionResult(excluded_count=0)
 
     @app.delete("/datasets/{dataset_id}", status_code=204)
     def delete_dataset(dataset_id: str) -> None:
@@ -104,6 +162,7 @@ def create_app(
             if dataset is None:
                 raise HTTPException(404, "Dataset no encontrado")
             storage.delete(dataset.storage_key)
+            db.execute(delete(ExcludedRow).where(ExcludedRow.dataset_id == dataset_id))
             db.delete(dataset)
             db.commit()
 

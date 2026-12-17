@@ -2,6 +2,18 @@
 
 Sube, valida, guarda y lista datasets (CSV). Es dueño de la base de datos `datasets`; ningún otro servicio la lee.
 
+## Revisar y excluir filas
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/datasets/{id}/rows` | Filas con `offset`, `limit`, `q` (búsqueda) y `view` (`all`, `included`, `excluded`) |
+| POST | `/datasets/{id}/exclusions` | `{"rows": [3, 7], "excluded": true}` excluye; `false` vuelve a incluir |
+| DELETE | `/datasets/{id}/exclusions` | Vuelve a incluir todas |
+
+El CSV original nunca se modifica: las exclusiones se guardan aparte (tabla `excluded_rows`).
+El número de fila empieza en 0 después del encabezado y cuenta también las líneas en blanco.
+`GET /datasets/{id}` devuelve además `excluded_rows`.
+
 ## Endpoints (vía gateway: `/datasets/...`)
 
 | Método | Ruta | Qué hace |

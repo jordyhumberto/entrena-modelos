@@ -11,8 +11,22 @@ export interface Dataset {
   name: string;
   row_count: number;
   columns: Column[];
+  excluded_count: number;
   created_at: string;
 }
+export interface DataRow {
+  index: number;
+  values: string[];
+  excluded: boolean;
+}
+export interface RowsPage {
+  columns: string[];
+  total: number;
+  offset: number;
+  limit: number;
+  rows: DataRow[];
+}
+export type RowView = "all" | "included" | "excluded";
 export interface Metrics {
   examples: number;
   accuracy: number | null;
@@ -80,6 +94,14 @@ export const api = {
     if (name.trim()) form.append("name", name.trim());
     return request<Dataset>("/datasets", { method: "POST", body: form });
   },
+  datasetRows: (id: string, p: { offset: number; limit: number; q: string; view: RowView }) =>
+    request<RowsPage>(`/datasets/${id}/rows?` + new URLSearchParams({
+      offset: String(p.offset), limit: String(p.limit), q: p.q, view: p.view })),
+  dataset: (id: string) => request<Dataset>(`/datasets/${id}`),
+  setExcluded: (id: string, rows: number[], excluded: boolean) =>
+    request<{ excluded_count: number }>(`/datasets/${id}/exclusions`, json({ rows, excluded })),
+  restoreAll: (id: string) =>
+    request<{ excluded_count: number }>(`/datasets/${id}/exclusions`, { method: "DELETE" }),
   deleteDataset: (id: string) => request<void>(`/datasets/${id}`, { method: "DELETE" }),
   jobs: () => request<Job[]>("/jobs?limit=200"),
   createJob: (job: { dataset_id: string; text_column: string; label_column: string; algorithm: string; device: string }) =>

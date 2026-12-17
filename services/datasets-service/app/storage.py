@@ -17,6 +17,7 @@ class Storage(Protocol):
 
     def ensure_ready(self) -> None: ...
     def put(self, key: str, fileobj: BinaryIO, content_type: str) -> None: ...
+    def get(self, key: str) -> bytes: ...
     def delete(self, key: str) -> None: ...
 
 
@@ -49,6 +50,9 @@ class S3Storage:
     def put(self, key: str, fileobj: BinaryIO, content_type: str) -> None:
         self._client.upload_fileobj(fileobj, self.bucket, key,
                                     ExtraArgs={"ContentType": content_type})
+
+    def get(self, key: str) -> bytes:
+        return self._client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
 
     def delete(self, key: str) -> None:
         self._client.delete_object(Bucket=self.bucket, Key=key)

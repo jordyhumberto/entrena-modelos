@@ -29,6 +29,15 @@ class Dataset(Base):
     )
 
 
+class ExcludedRow(Base):
+    """Fila del CSV que el usuario no quiere usar para entrenar (se puede volver a incluir)."""
+
+    __tablename__ = "excluded_rows"
+
+    dataset_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    row_index: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+
 def make_engine(url: str) -> Engine:
     return create_engine(url, pool_pre_ping=True)
 
