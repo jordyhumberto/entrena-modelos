@@ -88,6 +88,13 @@ const json = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+export interface FileSummary {
+  classified: number;
+  blank: number;
+  kept: number;
+  columnCreated: boolean;
+}
+
 export const api = {
   datasets: () => request<Dataset[]>("/datasets?limit=200"),
   uploadDataset: (file: File, name: string) => {
@@ -113,5 +120,27 @@ export const api = {
   createJob: (job: { dataset_id: string; text_column: string; label_column: string; algorithm: string; device: string }) =>
     request<Job>("/jobs", json(job)),
   models: () => request<Model[]>("/models?limit=200"),
+  classifyFile: async (id: string, file: File, textColumn: string, labelColumn: string) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (textColumn) form.append("text_column", textColumn);
+    if (labelColumn) form.append("label_column", labelColumn);
+    let response: Response;
+    try {
+      response = await fetch(`${BASE}/models/${id}/predict-file`, { method: "POST", body: form });
+    } catch {
+      throw new Error("No se pudo conectar con el servidor. ¿Está levantado el backend?");
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      throw new Error(errorMessage(body, response.status));
+    }
+    const header = (name: string) => Number(response.headers.get(name) ?? 0);
+    const summary: FileSummary = {
+      classified: header("X-Rows-Classified"), blank: header("X-Rows-Blank"), kept: header("X-Rows-Kept"),
+      columnCreated: response.headers.get("X-Column-Created") === "true",
+    };
+    return { blob: await response.blob(), summary };
+  },
   predict: (id: string, text: string) => request<Prediction>(`/models/${id}/predict`, json({ text })),
 };

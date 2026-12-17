@@ -32,6 +32,8 @@ def create_app(
         allow_origins=list(settings.client_origins),
         allow_methods=["*"],
         allow_headers=["*"],
+        # Para que la web pueda leer el resumen de la clasificación de archivos.
+        expose_headers=["X-Rows-Classified", "X-Rows-Blank", "X-Rows-Kept", "X-Column-Created"],
     )
 
     @app.get("/health")

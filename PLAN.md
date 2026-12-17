@@ -66,7 +66,7 @@ flowchart LR
 
 - `POST /datasets` · `GET /datasets`
 - `POST /jobs` · `GET /jobs` · `GET /jobs/{id}`
-- `GET /models` · `POST /models/{id}/predict`
+- `GET /models` · `POST /models/{id}/predict` · `POST /models/{id}/predict-file`
 
 ## 6. Lista de pendientes
 
@@ -102,6 +102,8 @@ flowchart LR
 - [x] Plantilla CSV descargable e instrucciones en la pantalla Datos
 - [x] Aviso claro si se intenta subir un Excel (`.xlsx`)
 - [x] Guía paso a paso del entrenamiento y uso de los modelos (pantalla `/guia`)
+- [x] Clasificar un archivo CSV completo (pantalla `/clasificar-archivo`): devuelve el mismo archivo con etiqueta y confianza
+- [ ] (Opcional) Clasificar archivos muy grandes en segundo plano, como los entrenamientos
 - [ ] (Opcional) Aceptar archivos Excel directamente
 
 **Cliente**

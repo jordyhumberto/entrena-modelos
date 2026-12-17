@@ -1,22 +1,9 @@
 import { type FormEvent, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { api, type Model, type Prediction } from "../api";
+import { Link, useSearchParams } from "react-router-dom";
+import { api, type Prediction } from "../api";
 import { useLoad } from "../hooks";
+import { loadModels } from "../models";
 import { date, percent } from "../util";
-
-// El modelo tiene el mismo id que su entrenamiento: así se le pone el nombre de sus datos.
-async function loadModels() {
-  const [models, jobs, datasets] = await Promise.all([
-    api.models(),
-    api.jobs().catch(() => []),
-    api.datasets().catch(() => []),
-  ]);
-  return models.map((model: Model) => {
-    const datasetId = jobs.find((j) => j.id === model.id)?.dataset_id;
-    const name = datasets.find((d) => d.id === datasetId)?.name ?? `Modelo ${model.id.slice(0, 8)}`;
-    return { ...model, name };
-  });
-}
 
 export default function Classify() {
   // Un modelo recién entrenado puede tardar un momento en aparecer.
@@ -48,6 +35,7 @@ export default function Classify() {
   return (
     <>
       <h1>Clasificar</h1>
+      <p className="hint">¿Tienes muchos textos? Usa <Link to="/clasificar-archivo">Clasificar archivo</Link> para clasificar una lista completa.</p>
       {models.data?.length === 0 && <p>Todavía no hay modelos. Crea un entrenamiento primero.</p>}
       <form className="card" onSubmit={classify}>
         <label>

@@ -116,6 +116,12 @@ export default function Guide() {
           van casi igualadas, probablemente le faltan ejemplos parecidos a ese texto.
         </p>
         <p className="hint">Un modelo solo conoce las etiquetas con las que se entrenó. No puede inventar una nueva.</p>
+        <p>
+          <strong>¿Tienes una lista larga?</strong> En <Link to="/clasificar-archivo">Clasificar archivo</Link> subes un
+          CSV con los textos y la columna de etiqueta vacía (hay una plantilla), y descargas el mismo archivo con cada
+          texto clasificado y una columna <code>confianza_%</code>. Filtra por esa columna en Excel y revisa a mano las
+          de menos de 60. Máximo 2.000 textos por archivo.
+        </p>
       </section>
 
       <section className="card">

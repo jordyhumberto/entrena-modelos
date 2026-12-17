@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { errorMessage } from "./api";
-import { checkFile, percent, suggestColumns } from "./util";
+import { checkFile, guessColumns, parseHeader, percent, suggestColumns } from "./util";
 
 const column = (name: string, unique_count: number, is_label_candidate = false) =>
   ({ name, unique_count, is_label_candidate });
@@ -22,6 +22,19 @@ describe("checkFile", () => {
     expect(checkFile("datos.xlsx")).toContain("Excel");
     expect(checkFile("datos.XLS")).toContain("Excel");
     expect(checkFile("datos.txt")).toContain(".csv");
+  });
+});
+
+describe("archivo por clasificar", () => {
+  it("lee el encabezado con cualquier separador y con BOM", () => {
+    expect(parseHeader("\uFEFFtexto,categoria\r\nhola,")).toEqual(["texto", "categoria"]);
+    expect(parseHeader('id;"texto";categoría\n1;a;')).toEqual(["id", "texto", "categoría"]);
+  });
+
+  it("adivina las columnas", () => {
+    expect(guessColumns(["id", "Texto", "Categoria"])).toEqual({ text: "Texto", label: "Categoria" });
+    expect(guessColumns(["mensaje", "otro"])).toEqual({ text: "mensaje", label: "" });
+    expect(guessColumns(["a", "b"])).toEqual({ text: "a", label: "" });
   });
 });
 

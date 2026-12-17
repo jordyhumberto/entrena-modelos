@@ -103,6 +103,12 @@ async def test_cors_permite_al_cliente_web():
     assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
+async def test_cors_deja_leer_el_resumen_de_clasificar_archivos():
+    r = await call(make_client(lambda req: httpx.Response(200, headers={"X-Rows-Classified": "3"})),
+                   "GET", "/health", headers={"Origin": "http://localhost:5173"})
+    assert "X-Rows-Classified" in r.headers["access-control-expose-headers"]
+
+
 async def test_cors_rechaza_otros_origenes():
     r = await call(make_client(lambda req: httpx.Response(200)), "GET", "/health",
                    headers={"Origin": "http://malo.example"})

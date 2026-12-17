@@ -14,6 +14,9 @@ class Settings:
     models_bucket: str = "models"
     # Cuántos modelos se mantienen cargados en memoria por copia del servicio.
     model_cache_size: int = 5
+    # Límites de la clasificación de archivos.
+    max_batch_rows: int = 2000
+    max_batch_mb: int = 5
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -27,4 +30,6 @@ class Settings:
             s3_region=os.getenv("S3_REGION", d.s3_region),
             models_bucket=os.getenv("MODELS_BUCKET", d.models_bucket),
             model_cache_size=int(os.getenv("MODEL_CACHE_SIZE", d.model_cache_size)),
+            max_batch_rows=int(os.getenv("MAX_BATCH_ROWS", d.max_batch_rows)),
+            max_batch_mb=int(os.getenv("MAX_BATCH_MB", d.max_batch_mb)),
         )
