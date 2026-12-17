@@ -32,6 +32,8 @@ class Job(Base):
     label_column: Mapped[str] = mapped_column(String(200))
     # Filas que el usuario excluyó al pedir el entrenamiento: queda guardado con qué datos se hizo.
     excluded_rows: Mapped[list | None] = mapped_column(JSON, default=None)
+    # Correcciones de celdas {fila: {columna: valor}} vigentes al pedir el entrenamiento.
+    edits: Mapped[dict | None] = mapped_column(JSON, default=None)
     algorithm: Mapped[str] = mapped_column(String(30))
     device: Mapped[str] = mapped_column(String(10))
     metrics: Mapped[dict | None] = mapped_column(JSON, default=None)

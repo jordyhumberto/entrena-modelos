@@ -82,10 +82,10 @@ def process_job(
         excluded = frozenset(job.excluded_rows or [])
         if job.algorithm == "transformer":
             model, labels, metrics = train_transformer(
-                data, job.delimiter, job.text_column, job.label_column, job.device, excluded)
+                data, job.delimiter, job.text_column, job.label_column, job.device, excluded, job.edits)
             extension = "tar.gz"
         else:
-            model, labels, metrics = train(data, job.delimiter, job.text_column, job.label_column, excluded)
+            model, labels, metrics = train(data, job.delimiter, job.text_column, job.label_column, excluded, job.edits)
             extension = "joblib"
         key = f"models/{job.id}/{token}.{extension}"
         storage.put(models_bucket, key, model)

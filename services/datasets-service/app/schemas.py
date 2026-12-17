@@ -23,16 +23,20 @@ class DatasetOut(BaseModel):
     storage_key: str
     created_at: datetime
     excluded_count: int = 0
+    edited_count: int = 0
 
 
 class DatasetDetail(DatasetOut):
     excluded_rows: list[int] = []
+    # fila -> {columna: valor corregido}
+    edits: dict[int, dict[str, str]] = {}
 
 
 class RowOut(BaseModel):
     index: int
     values: list[str]
     excluded: bool
+    originals: dict[str, str] = {}
 
 
 class RowsPage(BaseModel):
@@ -50,3 +54,14 @@ class ExclusionChange(BaseModel):
 
 class ExclusionResult(BaseModel):
     excluded_count: int
+
+
+class CellChange(BaseModel):
+    row: int = Field(ge=0)
+    column: str
+    # null deshace la corrección y deja el valor original
+    value: str | None = Field(max_length=10_000)
+
+
+class EditResult(BaseModel):
+    edited_count: int

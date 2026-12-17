@@ -64,6 +64,7 @@ def create_app(
             text_column=body.text_column,
             label_column=body.label_column,
             excluded_rows=sorted(dataset.get("excluded_rows") or []),
+            edits=dataset.get("edits") or None,
             algorithm=body.algorithm,
             device="cpu" if body.algorithm == "logreg" else body.device,
         )

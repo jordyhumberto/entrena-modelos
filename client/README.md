@@ -5,7 +5,7 @@ Interfaz web (React + Vite + TypeScript). Habla solo con el gateway.
 | Pantalla | Qué hace |
 |---|---|
 | `/datos` | Subir, listar y borrar CSV |
-| `/datos/:id` | Ver las filas, buscar, excluirlas o volver a incluirlas |
+| `/datos/:id` | Ver las filas, buscar, excluirlas o volver a incluirlas, y corregir celdas con un clic |
 | `/entrenamientos` | Elegir datos y columnas, entrenar y ver estados (se refresca solo) |
 | `/clasificar` | Elegir un modelo, escribir un texto y ver la etiqueta y su confianza |
 

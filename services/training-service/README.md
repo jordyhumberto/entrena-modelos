@@ -23,11 +23,11 @@ Hay dos algoritmos:
 
 Variables del worker de Transformers: `WORKER_QUEUE`, `BASE_MODEL`, `TRAIN_EPOCHS` (4), `TRAIN_BATCH_SIZE` (16), `HF_HOME` (caché del modelo base).
 
-## Filas excluidas
+## Filas excluidas y celdas corregidas
 
-Al crear un entrenamiento se guarda una copia de las filas que el usuario excluyó en el dataset
-(`jobs.excluded_rows`), así cada entrenamiento sabe con qué datos se hizo aunque después cambien las
-exclusiones. El resultado incluye `metrics.excluded_rows`.
+Al crear un entrenamiento se guarda una copia de las filas excluidas (`jobs.excluded_rows`) y de las
+correcciones de celdas (`jobs.edits`) vigentes en el dataset, así cada entrenamiento sabe con qué datos
+se hizo aunque después cambien. El resultado incluye `metrics.excluded_rows` y `metrics.edited_cells`.
 
 Las columnas nuevas de la tabla se agregan solas al arrancar (`add_missing_columns`) hasta que haya
 migraciones con Alembic.

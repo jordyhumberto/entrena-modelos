@@ -10,7 +10,13 @@ Sube, valida, guarda y lista datasets (CSV). Es dueño de la base de datos `data
 | POST | `/datasets/{id}/exclusions` | `{"rows": [3, 7], "excluded": true}` excluye; `false` vuelve a incluir |
 | DELETE | `/datasets/{id}/exclusions` | Vuelve a incluir todas |
 
-El CSV original nunca se modifica: las exclusiones se guardan aparte (tabla `excluded_rows`).
+| PUT | `/datasets/{id}/edits` | `{"row": 3, "column": "categoria", "value": "reclamo"}` corrige una celda; `value: null` (o el valor original) la deshace |
+| DELETE | `/datasets/{id}/edits` | Deshace todas las correcciones |
+
+Las filas de `/rows` traen los valores ya corregidos y, en `originals`, el valor original de cada celda corregida.
+`GET /datasets/{id}` devuelve además `edits` ({fila: {columna: valor}}).
+
+El CSV original nunca se modifica: las exclusiones y las correcciones (tabla `cell_edits`) se guardan aparte (tabla `excluded_rows`).
 El número de fila empieza en 0 después del encabezado y cuenta también las líneas en blanco.
 `GET /datasets/{id}` devuelve además `excluded_rows`.
 

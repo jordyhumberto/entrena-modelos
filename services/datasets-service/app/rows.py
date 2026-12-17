@@ -12,8 +12,9 @@ from dataclasses import dataclass
 @dataclass
 class Row:
     index: int
-    values: list[str]
+    values: list[str]          # ya con las correcciones aplicadas
     excluded: bool
+    originals: dict[str, str]  # columna -> valor original, solo de las celdas corregidas
 
 
 def _records(data: bytes, delimiter: str):
@@ -22,13 +23,23 @@ def _records(data: bytes, delimiter: str):
     return header, reader
 
 
+def original_cell(data: bytes, delimiter: str, index: int, column: str) -> str:
+    """Valor del CSV original en esa celda."""
+    header, reader = _records(data, delimiter)
+    position = header.index(column)
+    for i, row in enumerate(reader):
+        if i == index:
+            return row[position]
+    raise IndexError(index)
+
+
 def valid_indices(data: bytes, delimiter: str) -> set[int]:
     """Filas que se pueden excluir: las que tienen datos."""
     _, reader = _records(data, delimiter)
     return {i for i, row in enumerate(reader) if row and any(c.strip() for c in row)}
 
 
-def read_page(data: bytes, delimiter: str, excluded: set[int], *, view: str = "all",
+def read_page(data: bytes, delimiter: str, excluded: set[int], edits: dict[int, dict[str, str]], *, view: str = "all",
               q: str = "", offset: int = 0, limit: int = 50):
     """Devuelve (columnas, total que cumple el filtro, filas de la página)."""
     header, reader = _records(data, delimiter)
@@ -40,9 +51,13 @@ def read_page(data: bytes, delimiter: str, excluded: set[int], *, view: str = "a
         is_excluded = index in excluded
         if (view == "excluded" and not is_excluded) or (view == "included" and is_excluded):
             continue
+        originals = {}
+        for column, value in edits.get(index, {}).items():
+            position = header.index(column)
+            originals[column], row[position] = row[position], value
         if needle and not any(needle in cell.lower() for cell in row):
             continue
         if offset <= total < offset + limit:
-            page.append(Row(index, row, is_excluded))
+            page.append(Row(index, row, is_excluded, originals))
         total += 1
     return header, total, page
