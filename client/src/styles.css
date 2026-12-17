@@ -39,3 +39,11 @@ td.corrected { background: color-mix(in srgb, #c98a1b 14%, transparent); }
 .help { max-width: 40rem; }
 .help summary { cursor: pointer; font-weight: 600; }
 .help ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; }
+.guide { max-width: 44rem; }
+.guide h2 { margin-top: 2rem; }
+.guide h3 { margin: 0; }
+.guide .card { max-width: none; gap: 0.5rem; }
+.guide .card p, .guide .card ul, .guide .card ol { margin: 0; }
+.guide ul, .guide ol { padding-left: 1.3rem; display: grid; gap: 0.25rem; }
+.guide details { border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
+.guide summary { cursor: pointer; font-weight: 600; }
